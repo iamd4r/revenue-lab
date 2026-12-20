@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Revenue Lab · Outbound attribution, experiments and lead scoring</title>
+<meta name="claude:search" content="Revenue Lab compares attribution models, an email sequence A/B test and a lead score against effects planted in simulated outbound data. Switch methods, run a sample-size calculator and move a score threshold. Light analytics workbench with hand-drawn charts.">
+  <meta name="description" content="A GTM analysis workbench that scores attribution, A/B testing and lead-scoring methods against planted ground truth on simulated data.">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <span class="brand">Revenue Lab</span>
+      <span class="badge">Simulated data · planted ground truth</span>
+      <nav aria-label="Project links">
+        <a href="https://github.com/iamd4r/revenue-lab#readme">Method and results</a>
+        <a href="https://github.com/iamd4r/revenue-lab/blob/main/docs/data.md">How the data is built</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="intro">
+      <h1>Which outbound motions actually create pipeline, and how sure are we?</h1>
+      <p>
+        The dataset is simulated: 3,000 accounts with outbound touches and opportunities, generated with known
+        causal effects. Because the truth is planted, every method below can be scored against it.
+      </p>
+    </section>
+
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button class="tab" role="tab" id="tab-attribution" aria-controls="view-attribution" aria-selected="true">Attribution</button>
+      <button class="tab" role="tab" id="tab-experiment" aria-controls="view-experiment" aria-selected="false" tabindex="-1">Experiment</button>
+      <button class="tab" role="tab" id="tab-score" aria-controls="view-score" aria-selected="false" tabindex="-1">Lead score</button>
+    </div>
+
+    <p id="load-error" class="error" hidden></p>
+
+    <!-- Attribution -->
+    <section id="view-attribution" role="tabpanel" aria-labelledby="tab-attribution">
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Credit share by channel vs planted incremental share</h2>
+            <p class="sub" id="attr-summary"></p>
+          </div>
+          <label class="field">Method
+            <select id="method-select"></select>
+          </label>
+        </div>
+        <ul class="legend" aria-hidden="true">
+          <li><span class="key-rect" style="background: var(--series-1)"></span><span id="legend-method">Method</span></li>
+          <li><span class="key-rect" style="background: var(--series-truth)"></span>Planted truth</li>
+        </ul>
+        <div class="chart" id="attr-chart"></div>
+        <p class="callout" id="attr-callout"></p>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-wrap"><table id="attr-share-table"></table></div>
+        </details>
+      </div>
+
+      <div class="grid">
+        <div class="card">
+          <h2>Error against the truth</h2>
+          <p class="sub">Mean absolute error of channel share, in percentage points. Lower is better. Select a row to chart it.</p>
+          <div class="table-wrap"><table id="method-table"></table></div>
+        </div>
+        <div class="card">
+          <h2>Incremental opportunities, with uncertainty</h2>
+          <p class="sub">Exposed vs unexposed accounts compared inside each fit tier. 95% bootstrap intervals.</p>
+          <div class="table-wrap"><table id="inc-table"></table></div>
+          <p class="sub" id="inc-note"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Experiment -->
+    <section id="view-experiment" role="tabpanel" aria-labelledby="tab-experiment" hidden>
+      <div class="stats" id="ab-stats"></div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Sequence B vs A: reply-rate lift with 95% interval</h2>
+            <p class="sub" id="ab-summary"></p>
+          </div>
+        </div>
+        <div class="chart" id="ci-chart"></div>
+      </div>
+
+      <div class="grid three">
+        <div class="card">
+          <h2>Sample-size calculator</h2>
+          <p class="sub">Two-sided two-proportion z-test. Computed in your browser.</p>
+          <form id="calc" class="fields" style="margin-top: 12px" novalidate>
+            <label class="field">Baseline reply rate (%)
+              <input type="number" id="calc-base" min="0.1" max="90" step="0.1" value="6" inputmode="decimal">
+            </label>
+            <label class="field">Detectable lift (pp)
+              <input type="number" id="calc-mde" min="0.1" max="50" step="0.1" value="2" inputmode="decimal">
+            </label>
+            <label class="field">Significance (alpha)
+              <select id="calc-alpha">
+                <option value="0.1">0.10</option>
+                <option value="0.05" selected>0.05</option>
+                <option value="0.01">0.01</option>
+              </select>
+            </label>
+            <label class="field">Power
+              <select id="calc-power">
+                <option value="0.8" selected>80%</option>
+                <option value="0.9">90%</option>
+                <option value="0.95">95%</option>
+              </select>
+            </label>
+          </form>
+          <div class="result-row" aria-live="polite">
+            <div><div class="k">Contacts per arm</div><div class="v" id="calc-n">-</div></div>
+            <div><div class="k">Total contacts</div><div class="v" id="calc-total">-</div></div>
+            <div><div class="k">Days at this dataset's pace</div><div class="v" id="calc-days">-</div></div>
+          </div>
+          <p class="sub" id="calc-note"></p>
+        </div>
+        <div class="card">
+          <h2>What the test did</h2>
+          <div class="table-wrap"><table id="ab-table"></table></div>
+          <p class="callout" id="ab-callout"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>False positives in 2,000 A/A tests: looking once vs peeking</h2>
+            <p class="sub" id="peek-summary"></p>
+          </div>
+        </div>
+        <ul class="legend" aria-hidden="true">
+          <li><span class="key-line" style="background: var(--series-1)"></span>Stop at first p &lt; 0.05, checked daily</li>
+          <li><span class="key-line" style="background: var(--series-truth)"></span>Checked weekly</li>
+          <li><span class="key-dash"></span>Nominal 5%</li>
+        </ul>
+        <div class="chart" id="peek-chart"></div>
+        <details class="table-view">
+          <summary>Table view</summary>
+          <div class="table-wrap"><table id="peek-table"></table></div>
+        </details>
+      </div>
+    </section>
+
+    <!-- Lead score -->
+    <section id="view-score" role="tabpanel" aria-labelledby="tab-score" hidden>
+      <div class="card">
+        <h2>Held-out accounts: model vs rules</h2>
+        <p class="sub" id="score-split"></p>
+        <div class="table-wrap"><table id="model-table"></table></div>
+      </div>
+
+      <div class="grid three">
+        <div class="card">
+          <h2>Opportunity rate by score decile</h2>
+          <p class="sub">Held-out accounts sorted by the logistic score, decile 1 highest.</p>
+          <ul class="legend" aria-hidden="true">
+            <li><span class="key-rect" style="background: var(--series-1)"></span>Observed rate</li>
+            <li><span class="key-dot" style="background: var(--series-truth)"></span>Mean predicted</li>
+            <li><span class="key-dash"></span>Base rate</li>
+          </ul>
+          <div class="chart" id="decile-chart"></div>
+          <details class="table-view">
+            <summary>Table view</summary>
+            <div class="table-wrap"><table id="decile-table"></table></div>
+          </details>
+        </div>
+        <div class="card">
+          <h2>Pick a threshold</h2>
+          <p class="sub">Flag every held-out account at or above the score. Precision and recall recompute from the precomputed scores.</p>
+          <label class="field" style="margin-top: 12px">
+            <span>Score threshold: <strong id="thr-value" style="color: var(--text)">-</strong></span>
+            <input type="range" id="thr" min="0" max="1" step="0.005" value="0.2">
+          </label>
+          <div class="result-row" aria-live="polite">
+            <div><div class="k">Accounts flagged</div><div class="v" id="thr-flagged">-</div></div>
+            <div><div class="k">Precision</div><div class="v" id="thr-precision">-</div></div>
+            <div><div class="k">Recall</div><div class="v" id="thr-recall">-</div></div>
+          </div>
+          <p class="sub" id="thr-note"></p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Learned vs planted coefficients</h2>
+        <p class="sub" id="coef-summary"></p>
+        <div class="table-wrap"><table id="coef-table"></table></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap">
+    <p id="snapshot">Data: snapshot loading.</p>
+    <p>Every figure on this page comes from <code>python -m lab report</code> in the repository and is read from precomputed JSON.
+      The sample-size calculator and the threshold slider compute in your browser. No login, no API key, nothing is sent anywhere.</p>
+  </footer>
+</body>
+</html>
