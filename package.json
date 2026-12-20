@@ -1,0 +1,9 @@
+{
+  "name": "revenue-lab-demo",
+  "private": true,
+  "type": "module",
+  "description": "Pure-function tests for the static demo in docs/. No dependencies.",
+  "scripts": {
+    "test": "node --test tests/js/*.test.js"
+  }
+}

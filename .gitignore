@@ -1,0 +1,7 @@
+# Rebuilt by `python -m lab generate` (about 5 MB).
+data/revenue_lab.duckdb
+data/*.duckdb.wal
+__pycache__/
+*.pyc
+node_modules/
+.DS_Store

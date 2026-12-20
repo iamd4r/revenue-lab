@@ -1,0 +1,76 @@
+{
+  "seed": 7,
+  "description": "Planted causal effects. Written by lab/generate.py; see docs/data.md.",
+  "channels": {
+    "email": {
+      "log_odds_effect": 0.35,
+      "exposed_accounts": 2240,
+      "avg_effect_on_exposed_pp": 3.2352,
+      "expected_incremental_opps": 72.4693,
+      "true_incremental_share": 0.482229
+    },
+    "cold_call": {
+      "log_odds_effect": 0.1,
+      "exposed_accounts": 1095,
+      "avg_effect_on_exposed_pp": 1.2054,
+      "expected_incremental_opps": 13.1995,
+      "true_incremental_share": 0.087833
+    },
+    "linkedin": {
+      "log_odds_effect": 0.08,
+      "exposed_accounts": 1029,
+      "avg_effect_on_exposed_pp": 0.9371,
+      "expected_incremental_opps": 9.6429,
+      "true_incremental_share": 0.064166
+    },
+    "event": {
+      "log_odds_effect": 0.7,
+      "exposed_accounts": 238,
+      "avg_effect_on_exposed_pp": 9.4482,
+      "expected_incremental_opps": 22.4868,
+      "true_incremental_share": 0.149633
+    },
+    "paid_ad": {
+      "log_odds_effect": 0.05,
+      "exposed_accounts": 1229,
+      "avg_effect_on_exposed_pp": 0.4769,
+      "expected_incremental_opps": 5.8613,
+      "true_incremental_share": 0.039003
+    },
+    "referral": {
+      "log_odds_effect": 1.4,
+      "exposed_accounts": 116,
+      "avg_effect_on_exposed_pp": 22.9484,
+      "expected_incremental_opps": 26.6202,
+      "true_incremental_share": 0.177137
+    }
+  },
+  "expected_opps_total": 353.155,
+  "expected_incremental_opps_total": 150.28,
+  "ab_test": {
+    "unit": "contact",
+    "outcome": "positive reply within 14 days of enrolment",
+    "reply_rate_A": 0.058676,
+    "reply_rate_B": 0.078676,
+    "true_lift_pp": 2.0
+  },
+  "lead_score": {
+    "link": "logit",
+    "features": {
+      "log_employees": "ln(employees / 150)",
+      "target_industry": "industry in Healthcare, Logistics, Manufacturing",
+      "channel flags": "1 if the account received at least one touch of that channel before the opportunity (or ever, if no opportunity)"
+    },
+    "coefficients": {
+      "intercept": -3.0,
+      "log_employees": 0.55,
+      "target_industry": 0.7,
+      "email": 0.35,
+      "cold_call": 0.1,
+      "linkedin": 0.08,
+      "event": 0.7,
+      "paid_ad": 0.05,
+      "referral": 1.4
+    }
+  }
+}
